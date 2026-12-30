@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>Consulta gratuita de marca</title>
+  <meta name="description" content="Consulte gratuitamente a disponibilidade da sua marca.">
+  <style>
+    :root {
+      --ink: #14231d;
+      --muted: #66736d;
+      --line: #dbe3df;
+      --surface: rgba(255, 255, 255, 0.94);
+      --accent: #176b4d;
+      --accent-dark: #10543c;
+      --accent-soft: #e8f4ee;
+      --danger: #b9383f;
+      --shadow: 0 24px 70px rgba(20, 35, 29, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 5%, rgba(155, 205, 180, 0.28), transparent 34%),
+        radial-gradient(circle at 88% 92%, rgba(181, 207, 194, 0.24), transparent 32%),
+        #f4f7f5;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+
+    .page {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 28px clamp(18px, 4vw, 54px) 36px;
+    }
+
+    main {
+      width: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    .card {
+      width: min(100%, 570px);
+      min-height: 490px;
+      padding: clamp(28px, 5vw, 48px);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(210, 221, 216, 0.9);
+      border-radius: 28px;
+      background: var(--surface);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+    }
+
+    .progress-shell {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: clamp(28px, 4vw, 40px);
+    }
+
+    .progress-track {
+      height: 4px;
+      flex: 1;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e7ece9;
+    }
+
+    .progress-bar {
+      width: 33.333%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width 320ms cubic-bezier(.22,.72,.3,1);
+    }
+
+    .progress-label {
+      width: 34px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .step {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: enter 280ms ease both;
+    }
+
+    .step.active { display: flex; }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      margin: 0 0 13px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    h1, h2 {
+      margin: 0;
+      max-width: 470px;
+      font-size: clamp(30px, 6vw, 44px);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    h2 { font-size: clamp(28px, 5vw, 39px); }
+
+    .subtext {
+      margin: 16px 0 34px;
+      max-width: 440px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .field-group { margin-top: auto; }
+
+    .field-stack {
+      display: grid;
+      gap: 14px;
+      margin-top: auto;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 8px;
+      color: #405048;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      height: 58px;
+      padding: 0 17px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: 17px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    input::placeholder { color: #9aa59f; }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(23, 107, 77, 0.10);
+    }
+
+    input[aria-invalid="true"] {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 4px rgba(185, 56, 63, 0.08);
+    }
+
+    .error {
+      min-height: 18px;
+      margin: 8px 2px 0;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .primary {
+      height: 58px;
+      flex: 1;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 780;
+      box-shadow: 0 10px 22px rgba(23, 107, 77, 0.20);
+      transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .primary:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 13px 25px rgba(23, 107, 77, 0.24);
+    }
+
+    .primary:active { transform: translateY(0); }
+
+    .back {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 24px;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .back:hover { background: #f0f4f2; color: var(--ink); }
+
+    .shortcut {
+      margin: 12px 0 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    .shortcut:hover { text-decoration: underline; }
+
+    .recap {
+      display: grid;
+      gap: 12px;
+      margin: 2px 0 24px;
+      padding: 18px;
+      border: 1px solid #dbe8e2;
+      border-radius: 16px;
+      background: #f5faf7;
+    }
+
+    .recap-row {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    .recap-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .recap-value {
+      overflow-wrap: anywhere;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .success {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      animation: enter 340ms ease both;
+    }
+
+    .success.active { display: flex; }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 26px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 32px;
+      font-weight: 800;
+    }
+
+    .success h2 { max-width: none; }
+
+    .success .subtext {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .brand-name { color: var(--accent); font-weight: 780; }
+
+    .restart {
+      align-self: center;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .restart:hover { color: var(--ink); }
+
+    @media (max-width: 620px) {
+      .page { padding: 16px 14px; }
+      main { padding: 0; }
+      .card {
+        min-height: auto;
+        padding: 26px 20px 24px;
+        border-radius: 24px;
+      }
+      .progress-shell { margin-bottom: 28px; }
+      .subtext { margin-bottom: 24px; }
+      input, .primary { height: 54px; }
+      .combobox-menu { max-height: min(220px, 34svh); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+    .combobox {
+      position: relative;
+      width: 100%;
+    }
+
+    .combobox-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .combobox-input-wrap input {
+      padding-right: 44px;
+    }
+
+    .combobox-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted, #526058);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.2s ease;
+    }
+
+    .combobox-toggle:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .combobox.is-open .combobox-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    .combobox-toggle svg {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.2s ease;
+    }
+
+    .combobox-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 40;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 14px;
+      box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
+      max-height: 240px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    }
+
+    .combobox.is-open .combobox-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .combobox-menu::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .combobox-menu::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .combobox-menu::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.16);
+      border-radius: 999px;
+    }
+
+    .combobox-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      line-height: 1.35;
+      color: #1f2937;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .combobox-option:hover,
+    .combobox-option.is-active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .combobox-option.is-selected {
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+
+    .combobox-option-check {
+      width: 15px;
+      height: 15px;
+      opacity: 0;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .combobox-option.is-selected .combobox-option-check {
+      opacity: 1;
+    }
+
+    .combobox-empty {
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main>
+      <section class="card" aria-live="polite">
+        <div class="progress-shell" id="progressShell">
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <span class="progress-label" id="progressLabel">1/3</span>
+        </div>
+
+        <form id="consultForm" novalidate>
+          <div class="step active" data-step="1">
+            <p class="eyebrow">Consulta gratuita</p>
+            <h1>Sua marca está disponível?</h1>
+            <p class="subtext">Digite o nome que você deseja proteger.</p>
+
+            <div class="field-group">
+              <label for="brandName">Nome da marca</label>
+              <input id="brandName" name="brandName" type="text" placeholder="Ex.: Minha Marca" autocomplete="organization" autocapitalize="words" maxlength="80" required>
+              <p class="error" id="brandError"></p>
+              <div class="actions">
+                <button class="primary" type="button" data-next>Consultar gratuitamente</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" data-step="2">
+            <p class="eyebrow">Sobre a marca</p>
+            <h2>O que sua empresa vende ou oferece?</h2>
+            <p class="subtext">Escreva do seu jeito. Uma frase curta é suficiente.</p>
+
+            <div class="field-group">
+              <label for="activity">Atividade da empresa</label>
+              <div class="combobox" id="activityCombobox">
+                <div class="combobox-input-wrap">
+                  <input
+                    id="activity"
+                    name="activity"
+                    type="text"
+                    placeholder="Ex.: clínica odontológica"
+                    autocomplete="off"
+                    maxlength="120"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="activityMenu"
+                    required
+                  >
+                  <button
+                    class="combobox-toggle"
+                    id="activityToggle"
+                    type="button"
+                    aria-label="Mostrar sugestões de atividade"
+                    tabindex="-1"
+                  >
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 7.5L10 12.5L15 7.5" />
+                    </svg>
+                  </button>
+                </div>
+                <ul class="combobox-menu" id="activityMenu" role="listbox" aria-label="Sugestões de atividade"></ul>
+              </div>
+              <button class="shortcut" id="creatingBusiness" type="button">Ainda estou criando o negócio</button>
+              <p class="error" id="activityError"></p>
+            </div>
+
+            <div class="actions">
+              <button class="back" type="button" data-back aria-label="Voltar">←</button>
+              <button class="primary" type="button" data-next>Continuar</button>
+            </div>
+          </div>
+
+          <div class="step" data-step="3">
+            <p class="eyebrow">Receba o resultado</p>
+            <h2>Tudo certo para analisar sua marca</h2>
+            <p class="subtext">Confira os dados e informe onde devemos enviar o resultado.</p>
+
+            <div class="recap" aria-label="Resumo da consulta">
+              <div class="recap-row">
+                <span class="recap-label">Marca</span>
+                <span class="recap-value" id="recapBrand"></span>
+              </div>
+              <div class="recap-row">
+                <span class="recap-label">Atividade</span>
+                <span class="recap-value" id="recapActivity"></span>
+              </div>
+            </div>
+
+            <div class="field-stack">
+              <div>
+                <label for="firstName">Seu primeiro nome</label>
+                <input id="firstName" name="firstName" type="text" placeholder="Como devemos chamar você?" autocomplete="given-name" autocapitalize="words" maxlength="40" required>
+              </div>
+              <div>
+                <label for="whatsapp">Em qual WhatsApp enviamos o resultado?</label>
+                <input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" placeholder="(17) 99999-9999" autocomplete="tel" maxlength="16" required>
+              </div>
+              <p class="error" id="contactError"></p>
+            </div>
+
+            <div class="actions">
+              <button class="back" type="button" data-back aria-label="Voltar">←</button>
+              <button class="primary" type="submit">Receber minha análise gratuita</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="success" id="successState">
+          <div class="success-icon" aria-hidden="true">✓</div>
+          <p class="eyebrow">Tudo certo</p>
+          <h2>Tudo certo, <span id="successName"></span></h2>
+          <p class="subtext">Vamos analisar <span class="brand-name" id="submittedBrand"></span> e enviar o resultado para o seu WhatsApp.</p>
+          <button class="restart" type="button" id="restart">Consultar outra marca</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const form = document.querySelector('#consultForm');
+    const steps = [...document.querySelectorAll('.step')];
+    const progressBar = document.querySelector('#progressBar');
+    const progressLabel = document.querySelector('#progressLabel');
+    const progressShell = document.querySelector('#progressShell');
+    const successState = document.querySelector('#successState');
+    const brandName = document.querySelector('#brandName');
+    const activity = document.querySelector('#activity');
+    const firstName = document.querySelector('#firstName');
+    const whatsapp = document.querySelector('#whatsapp');
+    let currentStep = 1;
+
+    const errors = {
+      brand: document.querySelector('#brandError'),
+      contact: document.querySelector('#contactError'),
+      activity: document.querySelector('#activityError')
+    };
+
+    function digits(value) {
+      return value.replace(/\D/g, '').slice(0, 11);
+    }
+
+    function formatPhone(value) {
+      const n = digits(value);
+      if (n.length <= 2) return n ? `(${n}` : '';
+      if (n.length <= 6) return `(${n.slice(0, 2)}) ${n.slice(2)}`;
+      if (n.length <= 10) return `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`;
+      return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
+    }
+
+    function setError(input, target, message) {
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+      target.textContent = message;
+      if (message) input.focus();
+      return !message;
+    }
+
+    function validateStep(step) {
+      if (step === 1) {
+        const value = brandName.value.trim();
+        return setError(brandName, errors.brand, value.length >= 2 ? '' : 'Digite o nome da marca.');
+      }
+
+      if (step === 2) {
+        const value = activity.value.trim();
+        return setError(activity, errors.activity, value.length >= 3 ? '' : 'Conte em poucas palavras o que a empresa faz.');
+      }
+
+      const nameOk = firstName.value.trim().length >= 2;
+      const phoneOk = digits(whatsapp.value).length >= 10;
+      firstName.setAttribute('aria-invalid', nameOk ? 'false' : 'true');
+      whatsapp.setAttribute('aria-invalid', phoneOk ? 'false' : 'true');
+      errors.contact.textContent = !nameOk ? 'Digite seu primeiro nome.' : (!phoneOk ? 'Digite um WhatsApp válido.' : '');
+      if (!nameOk) firstName.focus(); else if (!phoneOk) whatsapp.focus();
+      return nameOk && phoneOk;
+    }
+
+    function showStep(number) {
+      currentStep = number;
+      steps.forEach(step => step.classList.toggle('active', Number(step.dataset.step) === number));
+      progressBar.style.width = `${number * 33.333}%`;
+      progressLabel.textContent = `${number}/3`;
+      if (number === 3) {
+        document.querySelector('#recapBrand').textContent = brandName.value.trim();
+        document.querySelector('#recapActivity').textContent = activity.value.trim();
+      }
+      const target = number === 1 ? brandName : number === 2 ? activity : firstName;
+      setTimeout(() => target.focus(), 80);
+    }
+
+    document.querySelectorAll('[data-next]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (!validateStep(currentStep)) return;
+        showStep(Math.min(3, currentStep + 1));
+      });
+    });
+
+    document.querySelectorAll('[data-back]').forEach(button => {
+      button.addEventListener('click', () => showStep(Math.max(1, currentStep - 1)));
+    });
+
+    whatsapp.addEventListener('input', event => {
+      event.target.value = formatPhone(event.target.value);
+      if (digits(event.target.value).length >= 10) errors.contact.textContent = '';
+    });
+
+    document.querySelector('#creatingBusiness').addEventListener('click', () => {
+      activity.value = 'Ainda estou criando o negócio';
+      errors.activity.textContent = '';
+      activity.setAttribute('aria-invalid', 'false');
+    });
+
+    [brandName, activity, firstName].forEach(input => {
+      input.addEventListener('input', () => input.setAttribute('aria-invalid', 'false'));
+    });
+
+    form.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && currentStep < 3) {
+        event.preventDefault();
+        if (validateStep(currentStep)) showStep(currentStep + 1);
+      }
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!validateStep(3)) return;
+
+      const submission = {
+        brandName: brandName.value.trim(),
+        activity: activity.value.trim(),
+        firstName: firstName.value.trim(),
+        whatsapp: digits(whatsapp.value),
+        createdAt: new Date().toISOString()
+      };
+
+      localStorage.setItem('ultimaConsultaDeMarca', JSON.stringify(submission));
+      document.querySelector('#submittedBrand').textContent = submission.brandName;
+      document.querySelector('#successName').textContent = submission.firstName;
+      form.hidden = true;
+      progressShell.hidden = true;
+      successState.classList.add('active');
+    });
+
+    document.querySelector('#restart').addEventListener('click', () => {
+      form.reset();
+      form.hidden = false;
+      progressShell.hidden = false;
+      successState.classList.remove('active');
+      Object.values(errors).forEach(error => error.textContent = '');
+      document.querySelectorAll('input').forEach(input => input.setAttribute('aria-invalid', 'false'));
+      showStep(1);
+    });
+    (function setupActivityCombobox() {
+      const combobox = document.getElementById("activityCombobox");
+      const input = document.getElementById("activity");
+      const toggle = document.getElementById("activityToggle");
+      const menu = document.getElementById("activityMenu");
+      if (!combobox || !input || !toggle || !menu) return;
+
+      const options = [
+        "Restaurante e alimentação",
+        "Clínica e serviços de saúde",
+        "Loja de roupas e acessórios",
+        "Salão de beleza e estética",
+        "Software e tecnologia",
+        "Consultoria e serviços profissionais",
+        "Educação e cursos",
+        "E-commerce",
+        "Construção e arquitetura",
+        "Indústria e fabricação"
+      ];
+
+      let isOpen = false;
+      let activeIndex = -1;
+      let filtered = [...options];
+
+      const normalize = (str) =>
+        str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+      function renderMenu() {
+        const query = normalize(input.value);
+        filtered = query
+          ? options.filter((opt) => normalize(opt).includes(query))
+          : [...options];
+
+        if (filtered.length === 0) {
+          menu.innerHTML = `<li class="combobox-empty">Pressione continuar para usar "${input.value.trim()}"</li>`;
+          activeIndex = -1;
+          return;
+        }
+
+        menu.innerHTML = filtered
+          .map((opt, idx) => {
+            const selected = opt === input.value;
+            const active = idx === activeIndex;
+            return `<li class="combobox-option${selected ? " is-selected" : ""}${active ? " is-active" : ""}" role="option" aria-selected="${selected}" data-index="${idx}">
+              <span>${opt}</span>
+              <svg class="combobox-option-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 10.5L8 14L15.5 6.5" />
+              </svg>
+            </li>`;
+          })
+          .join("");
+      }
+
+      function openMenu() {
+        if (isOpen) return;
+        isOpen = true;
+        combobox.classList.add("is-open");
+        input.setAttribute("aria-expanded", "true");
+        renderMenu();
+      }
+
+      function closeMenu() {
+        if (!isOpen) return;
+        isOpen = false;
+        activeIndex = -1;
+        combobox.classList.remove("is-open");
+        input.setAttribute("aria-expanded", "false");
+      }
+
+      function selectOption(value) {
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        closeMenu();
+      }
+
+      input.addEventListener("focus", openMenu);
+      input.addEventListener("input", () => {
+        activeIndex = -1;
+        if (!isOpen) openMenu();
+        else renderMenu();
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (!isOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          openMenu();
+          return;
+        }
+        if (!isOpen) return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (filtered.length > 0) {
+            activeIndex = (activeIndex + 1) % filtered.length;
+            renderMenu();
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (filtered.length > 0) {
+            activeIndex = activeIndex <= 0 ? filtered.length - 1 : activeIndex - 1;
+            renderMenu();
+          }
+        } else if (e.key === "Enter" && activeIndex >= 0 && filtered[activeIndex]) {
+          e.preventDefault();
+          selectOption(filtered[activeIndex]);
+        } else if (e.key === "Escape") {
+          closeMenu();
+        }
+      });
+
+      toggle.addEventListener("click", () => {
+        if (isOpen) closeMenu();
+        else {
+          input.focus();
+          openMenu();
+        }
+      });
+
+      menu.addEventListener("mousedown", (e) => {
+        const optionEl = e.target.closest(".combobox-option");
+        if (!optionEl) return;
+        e.preventDefault();
+        const idx = Number(optionEl.dataset.index);
+        if (filtered[idx]) selectOption(filtered[idx]);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!combobox.contains(e.target)) closeMenu();
+      });
+    })();
+  </script>
+</body>
+</html>
